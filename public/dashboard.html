@@ -10,12 +10,13 @@
   <nav class="navbar">
     <div class="brand-header">
       <span class="brand-dot" aria-hidden="true"></span>
-      <h1>DevPulse Command Center</h1>
+      <h3>DevPulse</h3>
+      <span class="version-pill">TELEMETRY VAULT</span>
     </div>
     <div class="nav-right">
       <span class="user-badge" id="nav-user-info">Loading...</span>
-      <button type="button" class="btn btn-primary btn-sm" id="open-add-modal">+ Register Service</button>
-      <button type="button" class="btn btn-ghost btn-sm" id="logout-btn">Logout</button>
+      <button type="button" class="btn btn-primary btn-sm" id="open-add-modal">+ Add Endpoint</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="logout-btn">Sign Out</button>
     </div>
   </nav>
 
@@ -24,24 +25,36 @@
 
     <section class="kpi-grid" aria-label="Service overview">
       <div class="kpi-card">
-        <div class="kpi-label">Monthly Cloud Spend</div>
+        <div class="kpi-top">
+          <div class="kpi-label">Monthly Burn</div>
+          <span class="kpi-icon">USD / MO</span>
+        </div>
         <div class="kpi-value" id="kpi-spend">$0.00</div>
         <div class="kpi-sub" id="kpi-budget">of $0.00 total budget</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Active Services</div>
+        <div class="kpi-top">
+          <div class="kpi-label">Tracked Nodes</div>
+          <span class="kpi-icon">CLUSTER</span>
+        </div>
         <div class="kpi-value" id="kpi-services">0</div>
         <div class="kpi-sub" id="kpi-health-ratio">0 healthy · 0 impaired</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Mean API Latency</div>
+        <div class="kpi-top">
+          <div class="kpi-label">Mean Latency</div>
+          <span class="kpi-icon">AVG MS</span>
+        </div>
         <div class="kpi-value" id="kpi-latency">0 ms</div>
-        <div class="kpi-sub">Aggregated across telemetry logs</div>
+        <div class="kpi-sub">Aggregated across probe logs</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Open Incidents</div>
-        <div class="kpi-value" id="kpi-alerts">0</div>
-        <div class="kpi-sub">Unresolved budget &amp; uptime alerts</div>
+        <div class="kpi-top">
+          <div class="kpi-label">Active Incidents</div>
+          <span class="kpi-icon kpi-icon-alert">ALERTS</span>
+        </div>
+        <div class="kpi-value kpi-value-alert" id="kpi-alerts">0</div>
+        <div class="kpi-sub">Unresolved spend &amp; uptime triggers</div>
       </div>
     </section>
 

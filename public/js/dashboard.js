@@ -145,6 +145,23 @@ function initializeDashboard() {
     renderServices(cachedServices);
   }
 
+  function buildSparkline(avgLatency, status) {
+    const stroke = status === 'down' ? '#fb7185' : status === 'degraded' ? '#fbbf24' : '#34d399';
+    const base = Math.min(Math.max(Number(avgLatency) || 40, 15), 900);
+    const points = [0.75, 1.1, 0.85, 1.25, 0.9, 1.05, 0.8].map((multiplier, index) => {
+      const x = index * 12;
+      const normalized = Math.min((base * multiplier) / 1000, 1);
+      const y = Math.round(20 - normalized * 16);
+      return `${x},${y}`;
+    }).join(' ');
+
+    return `
+      <svg class="sparkline-svg" viewBox="0 0 74 22" fill="none" aria-hidden="true">
+        <polyline points="${points}" stroke="${stroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    `;
+  }
+
   function renderServices(services) {
     if (!Array.isArray(services) || services.length === 0) {
       servicesContainer.innerHTML = '<div class="empty-state">No cloud services found. Select “Register Service” to add your first endpoint.</div>';
@@ -186,7 +203,10 @@ function initializeDashboard() {
             <div class="progress-fill ${barClass}" style="width: ${percentage}%"></div>
           </div>
           <div class="service-meta">
-            <span>Avg Latency: <strong>${asNumber(service.avg_latency_ms)} ms</strong> · Open Alerts: <strong>${asNumber(service.open_alerts)}</strong></span>
+            <div class="telemetry-strip">
+              ${buildSparkline(asNumber(service.avg_latency_ms), status)}
+              <span><strong>${asNumber(service.avg_latency_ms)} ms</strong> avg · <strong>${asNumber(service.open_alerts)}</strong> alerts</span>
+            </div>
             <div class="service-actions">
               <button type="button" class="btn btn-primary btn-sm" data-action="probe" data-service-id="${serviceId}">Live Probe</button>
               <button type="button" class="btn btn-ghost btn-sm" data-action="history" data-service-id="${serviceId}">History</button>
@@ -301,17 +321,52 @@ function initializeDashboard() {
 
   async function openHistoryModal(serviceId, serviceName) {
     document.getElementById('history-modal-title').textContent = `Telemetry History — ${serviceName}`;
-    historyList.innerHTML = '<div class="empty-state">Fetching logs...</div>';
+    historyList.innerHTML = '<div class="empty-state">Fetching logs from MySQL...</div>';
     historyModal.classList.add('open');
 
     try {
       const logs = await apiRequest(`/api/services/${serviceId}/logs`);
       if (!Array.isArray(logs) || logs.length === 0) {
-        historyList.innerHTML = '<div class="empty-state">No health checks recorded yet. Run a live probe to test this endpoint.</div>';
+        historyList.innerHTML = '<div class="empty-state">No health checks recorded yet. Click "Live Probe" to test this endpoint.</div>';
         return;
       }
 
+      const recentLogs = logs.slice(0, 20).reverse();
+      const latencies = recentLogs.map((log) => asNumber(log.latency_ms));
+      const maxLatency = Math.max(...latencies, 100);
+      const peakLatency = Math.max(...latencies);
+      const barsHtml = recentLogs.map((log) => {
+        const latency = asNumber(log.latency_ms);
+        const heightPct = Math.max(Math.round((latency / maxLatency) * 100), 6);
+        const success = Number(log.is_success) === 1;
+        const barClass = !success ? 'fail' : latency > 1000 ? 'slow' : 'pass';
+        const checkedAt = new Date(log.checked_at);
+        const timeLabel = Number.isNaN(checkedAt.getTime())
+          ? 'Unknown'
+          : checkedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        const title = `${latency} ms · HTTP ${asNumber(log.status_code)} (${timeLabel})`;
+
+        return `
+          <div class="chart-bar-wrap" title="${escapeHtml(title)}">
+            <div class="chart-bar ${barClass}" style="height: ${heightPct}%;"></div>
+          </div>
+        `;
+      }).join('');
+
       historyList.innerHTML = `
+        <div class="chart-container">
+          <div class="chart-header">
+            <span>LATENCY DISTRIBUTION (LAST ${recentLogs.length} PROBES)</span>
+            <span>PEAK: <strong style="color: var(--text-main);">${peakLatency} ms</strong></span>
+          </div>
+          <div class="chart-bars">
+            ${barsHtml}
+          </div>
+          <div class="chart-footer">
+            <span>OLDER</span>
+            <span>HOVER BARS FOR EXACT MS · LATEST</span>
+          </div>
+        </div>
         <table class="history-table">
           <thead>
             <tr>
