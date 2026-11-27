@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DevPulse — Command Center</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <div class="brand-header">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <h1>DevPulse Command Center</h1>
+    </div>
+    <div class="nav-right">
+      <span class="user-badge" id="nav-user-info">Loading...</span>
+      <button type="button" class="btn btn-primary btn-sm" id="open-add-modal">+ Register Service</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="logout-btn">Logout</button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div id="dashboard-error" class="alert-box" role="alert" aria-live="polite"></div>
+
+    <section class="kpi-grid" aria-label="Service overview">
+      <div class="kpi-card">
+        <div class="kpi-label">Monthly Cloud Spend</div>
+        <div class="kpi-value" id="kpi-spend">$0.00</div>
+        <div class="kpi-sub" id="kpi-budget">of $0.00 total budget</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Active Services</div>
+        <div class="kpi-value" id="kpi-services">0</div>
+        <div class="kpi-sub" id="kpi-health-ratio">0 healthy · 0 impaired</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Mean API Latency</div>
+        <div class="kpi-value" id="kpi-latency">0 ms</div>
+        <div class="kpi-sub">Aggregated across telemetry logs</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Open Incidents</div>
+        <div class="kpi-value" id="kpi-alerts">0</div>
+        <div class="kpi-sub">Unresolved budget &amp; uptime alerts</div>
+      </div>
+    </section>
+
+    <section class="dashboard-grid" aria-label="Services and alerts">
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Monitored Cloud Services &amp; APIs</h2>
+          <div class="filter-bar">
+            <label>
+              <span class="sr-only">Filter by provider</span>
+              <select id="filter-provider">
+                <option value="">All Providers</option>
+                <option value="AWS">AWS</option>
+                <option value="GCP">GCP</option>
+                <option value="Azure">Azure</option>
+                <option value="Vercel">Vercel</option>
+                <option value="Custom API">Custom API</option>
+              </select>
+            </label>
+            <label>
+              <span class="sr-only">Filter by status</span>
+              <select id="filter-status">
+                <option value="">All Statuses</option>
+                <option value="healthy">Healthy</option>
+                <option value="degraded">Degraded</option>
+                <option value="down">Down</option>
+                <option value="retired">Retired</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div id="services-container" class="service-list">
+          <div class="empty-state">Loading tracked services...</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Active Threshold Alerts</h2>
+        </div>
+        <div id="alerts-container">
+          <div class="empty-state">Loading alerts...</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="service-modal" role="presentation">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="service-modal-title">
+      <div class="modal-header">
+        <h2 id="service-modal-title">Register Cloud Service</h2>
+        <button type="button" class="btn btn-ghost btn-sm" id="close-service-modal" aria-label="Close">✕</button>
+      </div>
+      <form id="service-form">
+        <input type="hidden" id="svc-id" />
+        <div class="form-group">
+          <label for="svc-name">Service Name</label>
+          <input type="text" id="svc-name" maxlength="100" placeholder="e.g., Auth Microservice" required />
+        </div>
+        <div class="form-group">
+          <label for="svc-provider">Cloud Provider</label>
+          <select id="svc-provider" required>
+            <option value="AWS">AWS</option>
+            <option value="GCP">GCP</option>
+            <option value="Azure">Azure</option>
+            <option value="Vercel">Vercel</option>
+            <option value="Custom API">Custom API</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="svc-url">Health Check Endpoint URL</label>
+          <input type="url" id="svc-url" maxlength="255" placeholder="https://api.example.com/health" required />
+        </div>
+        <div class="form-group">
+          <label for="svc-budget">Monthly Budget Cap ($)</label>
+          <input type="number" id="svc-budget" step="0.01" min="0" value="100.00" required />
+        </div>
+        <div class="form-group">
+          <label for="svc-spend">Current Spend ($)</label>
+          <input type="number" id="svc-spend" step="0.01" min="0" value="0.00" required />
+        </div>
+        <div class="form-group">
+          <label for="svc-status">Status</label>
+          <select id="svc-status">
+            <option value="healthy">Healthy</option>
+            <option value="degraded">Degraded</option>
+            <option value="down">Down</option>
+            <option value="retired">Retired</option>
+          </select>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="cancel-service-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Service</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="ping-modal" role="presentation">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="ping-modal-title">
+      <div class="modal-header">
+        <h2 id="ping-modal-title">Log Health Ping</h2>
+        <button type="button" class="btn btn-ghost btn-sm" id="close-ping-modal" aria-label="Close">✕</button>
+      </div>
+      <p class="modal-description">
+        Non-2xx/3xx responses or latency over 1000ms update service status and create an alert.
+      </p>
+      <form id="ping-form">
+        <input type="hidden" id="ping-svc-id" />
+        <div class="form-group">
+          <label for="ping-code">HTTP Status Code</label>
+          <select id="ping-code">
+            <option value="200">200 OK</option>
+            <option value="201">201 Created</option>
+            <option value="429">429 Rate Limited</option>
+            <option value="503">503 Service Unavailable</option>
+            <option value="504">504 Gateway Timeout</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="ping-latency">Response Latency (ms)</label>
+          <input type="number" id="ping-latency" min="0" step="1" value="65" required />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="cancel-ping-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Record Telemetry Ping</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="history-modal" role="presentation">
+    <section class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="history-modal-title">
+      <div class="modal-header">
+        <h2 id="history-modal-title">Telemetry Log History</h2>
+        <button type="button" class="btn btn-ghost btn-sm" id="close-history-modal" aria-label="Close">✕</button>
+      </div>
+      <div id="history-list" class="history-list" aria-live="polite">
+        <div class="empty-state">Loading telemetry logs...</div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" id="done-history-modal">Close</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>

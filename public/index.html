@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DevPulse — Cloud Cost &amp; API Telemetry</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <main class="auth-wrapper">
+    <section class="auth-card" aria-labelledby="brand-title">
+      <div class="brand-header">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <h1 id="brand-title">DevPulse</h1>
+      </div>
+      <p class="auth-subtitle">API uptime telemetry &amp; cloud spend command center</p>
+
+      <div class="tab-switch" role="tablist" aria-label="Account access">
+        <button type="button" class="tab-btn active" id="tab-login" role="tab" aria-selected="true">Sign In</button>
+        <button type="button" class="tab-btn" id="tab-register" role="tab" aria-selected="false">Create Account</button>
+      </div>
+
+      <div id="auth-error" class="alert-box" role="alert" aria-live="polite"></div>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label for="login-email">Developer Email</label>
+          <input type="email" id="login-email" name="email" autocomplete="email" placeholder="you@example.com" required />
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" name="password" autocomplete="current-password" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Launch Command Center</button>
+      </form>
+
+      <form id="register-form" hidden>
+        <div class="form-group">
+          <label for="reg-name">Full Name</label>
+          <input type="text" id="reg-name" name="full_name" autocomplete="name" maxlength="100" required />
+        </div>
+        <div class="form-group">
+          <label for="reg-email">Developer Email</label>
+          <input type="email" id="reg-email" name="email" autocomplete="email" maxlength="150" required />
+        </div>
+        <div class="form-group">
+          <label for="reg-password">Password</label>
+          <input type="password" id="reg-password" name="password" autocomplete="new-password" minlength="8" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Register &amp; Enter</button>
+      </form>
+    </section>
+  </main>
+  <script src="/js/auth.js"></script>
+</body>
+</html>
